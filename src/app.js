@@ -37,8 +37,12 @@
         { name: 'BEBIDAS', price: '$1.600', image: null, defaultImage: 'x_bebidas' },
         { name: 'PORCIÓN DE PAPAS', price: '$4.000', image: null, defaultImage: 'x_papas' },
         { name: 'AGUA', price: '$1.300', image: null, defaultImage: 'x_agua' },
+        { name: 'CERVEZAS', price: 'DESDE $3.500', image: null, defaultImage: 'x_cervezas' },
+        { name: 'KANTAL GIN', price: '$5.500', image: null, defaultImage: 'x_kantal' },
       ],
     },
+    // versión de los extras incluidos: los proyectos guardados con una anterior reciben los nuevos una sola vez
+    extrasVersion: 2,
     // carta en Restu: de ahí salen los precios y las promos (catalog es la última copia descargada)
     restu: { slug: 'smashcar', catalog: null, lastSync: null },
     promos: { items: [] },
@@ -100,6 +104,15 @@
       const def = DEFAULT.extras.items.find(d => d.name === String(item.name || '').toUpperCase().trim());
       item.defaultImage = def ? def.defaultImage : null;
     }
+    // extras nuevos (cervezas y Kantal): se suman una sola vez a los proyectos guardados antes,
+    // si no están ya y queda espacio; si después se quitan a mano, no vuelven
+    if (saved && !(saved.extrasVersion >= 2)) {
+      for (const name of ['CERVEZAS', 'KANTAL GIN']) {
+        const has = p.extras.items.some(x => String(x.name || '').toUpperCase().trim() === name);
+        if (!has && p.extras.items.length < 6) p.extras.items.push(clone(DEFAULT.extras.items.find(d => d.name === name)));
+      }
+    }
+    p.extrasVersion = DEFAULT.extrasVersion;
     delete p.drinks;
     p.durations = Object.assign(clone(DEFAULT.durations), p.durations);
     p.restu = Object.assign(clone(DEFAULT.restu), p.restu);

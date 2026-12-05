@@ -134,6 +134,10 @@
         // "BEBIDAS" agrupa todas las bebidas menos el agua (que suele ir aparte)
         const drinks = others.filter(i => /drink|bebida/i.test(i.category + ' ' + i.categoryName) && !/\bAGUA\b/.test(norm(i.name)));
         ids = drinks.map(i => i.id);
+      } else if (/\bCERVEZA/.test(n)) {
+        // "CERVEZAS" agrupa la categoría de cervezas menos los tragos de gin (van aparte)
+        const beers = others.filter(i => /cerveza|beer/i.test(i.category + ' ' + i.categoryName) && !/\bGIN\b/.test(norm(i.name)));
+        ids = beers.map(i => i.id);
       } else {
         let best = null, score = 0.45;
         for (const i of others) { const s = similarity(x.name, i.name); if (s > score) { best = i; score = s; } }
